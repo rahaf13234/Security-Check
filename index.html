@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Check</title>
+<link rel="icon" href="logo.png">
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+margin:0;
+font-family:Arial;
+background:#f5f5f5;
+direction:rtl;
+}
+
+.container{
+width:90%;
+max-width:650px;
+height:650px;
+margin:60px auto;
+background:white;
+border:4px solid #8b0000;
+border-radius:25px;
+padding:25px;
+text-align:center;
+overflow:hidden;
+}
+
+.page{display:none;}
+.active{display:block;}
+
+.logo{width:130px;margin-bottom:10px;}
+
+h1{font-size:36px;font-weight:900;}
+h2{font-size:26px;font-weight:900;}
+
+.main-text{font-size:18px;font-weight:800;line-height:1.8;}
+.small-text{font-size:16px;font-weight:700;line-height:1.8;}
+
+input,select{
+width:100%;
+max-width:520px;
+padding:14px;
+margin:10px 0;
+border-radius:12px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+button{
+width:100%;
+max-width:520px;
+padding:15px;
+margin-top:10px;
+background:#8b0000;
+color:white;
+border:none;
+border-radius:12px;
+font-size:17px;
+font-weight:900;
+}
+
+.secondary{background:#ddd;color:black;}
+
+.msg{font-size:14px;margin-top:6px;}
+
+#q{
+font-size:20px;
+font-weight:900;
+margin:20px 0;
+min-height:40px;
+}
+
+.success{
+font-size:28px;
+font-weight:900;
+color:green;
+margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 1 -->
+<div class="page active" id="p1">
+<img src="logoW.png" class="logo">
+
+<h1>Security Check</h1>
+
+<p class="main-text">نظام تحقق لحماية الحسابات</p>
+
+<button onclick="go(2)">تسجيل الدخول</button>
+<button class="secondary" onclick="go(3)">إنشاء حساب</button>
+
+<p style="margin-top:10px;font-size:14px;font-weight:700;">
+من إنجاز طالبات ثانوية معهد الرياض النموذجي
+</p>
+</div>
+
+<!-- تسجيل -->
+<div class="page" id="p2">
+<img src="logoW.png" class="logo">
+<h2>تسجيل الدخول</h2>
+
+<input id="lu" placeholder="اسم المستخدم">
+
+<input id="lp" type="password" placeholder="كلمة المرور">
+
+<div id="loginMsg" class="msg"></div>
+
+<button onclick="login()">دخول</button>
+<button class="secondary" onclick="go(1)">رجوع</button>
+</div>
+
+<!-- إنشاء -->
+<div class="page" id="p3">
+<img src="logoW.png" class="logo">
+<h2>إنشاء حساب</h2>
+
+<input id="nu" placeholder="اسم المستخدم">
+<input id="np" type="password" placeholder="كلمة المرور">
+
+<div id="regMsg" class="msg"></div>
+
+<button onclick="register()">إنشاء</button>
+<button class="secondary" onclick="go(1)">رجوع</button>
+</div>
+
+<!-- كيف يعمل -->
+<div class="page" id="p4">
+<img src="logoW.png" class="logo">
+
+<h2>كيف يعمل التطبيق؟</h2>
+
+<p class="small-text">
+يعتمد التطبيق على نظام تحقق ذكي لحماية الحسابات.<br><br>
+
+يتم طرح أسئلة خاصة ويتم تشفير الإجابة حسب اختيارك.<br><br>
+
+حتى لو تم فتح الجهاز تبقى البيانات آمنة.
+</p>
+
+<button onclick="go(5)">التالي</button>
+</div>
+
+<!-- إعدادات -->
+<div class="page" id="p5">
+<img src="logoW.png" class="logo">
+<h2>الإعدادات</h2>
+
+<select id="field">
+<option value="0">دين</option>
+<option value="1">جغرافيا</option>
+<option value="2">رياضة</option>
+<option value="3">حيوانات</option>
+<option value="4">تقنية</option>
+<option value="5">تاريخ</option>
+</select>
+
+<select id="enc">
+<option value="num">تحويل الحروف لأرقام</option>
+<option value="reverse">عكس الكلمة</option>
+<option value="firstlast">أول وآخر حرف</option>
+<option value="length">عدد الحروف</option>
+<option value="trim">حذف أول وآخر حرف</option>
+</select>
+
+<button onclick="saveSettings()">حفظ</button>
+</div>
+
+<!-- التحقق -->
+<div class="page" id="p6">
+<img src="logoW.png" class="logo">
+
+<h2>متى يتم طلب التحقق؟</h2>
+
+<p class="small-text">
+• تسجيل دخول جديد<br>
+• جهاز مختلف<br>
+• نشاط غير طبيعي
+</p>
+
+<button onclick="startQ()">التالي</button>
+</div>
+
+<!-- السؤال -->
+<div class="page" id="p7">
+<img src="logoW.png" class="logo">
+
+<h2>سؤال التحقق</h2>
+
+<p id="q"></p>
+
+<input id="ans">
+
+<div id="qMsg" class="msg"></div>
+<div id="successBox"></div>
+
+<button onclick="checkAnswer()">تحقق</button>
+</div>
+
+</div>
+
+<script>
+let attempts=2;
+
+let users = JSON.parse(localStorage.getItem("users")||"{}");
+let lockedUsers = JSON.parse(localStorage.getItem("lockedUsers")||"{}");
+
+let currentAnswer="";
+
+/* الأسئلة */
+let questions=[
+[
+["ما اسم كتاب المسلمين؟","قران"],
+["ما أول سورة؟","الفاتحة"],
+["من خاتم الأنبياء؟","محمد"]
+],
+[
+["ما عاصمة السعودية؟","الرياض"],
+["أكبر قارة؟","اسيا"],
+["أكبر محيط؟","الهادئ"]
+],
+[
+["كم لاعب كرة القدم؟","احد عشر"],
+["أداة التنس؟","مضرب"],
+["كم أشواط التنس؟","ثلاثة"]
+],
+[
+["حيوان له خرطوم؟","فيل"],
+["أسرع حيوان؟","فهد"],
+["سفينة الصحراء؟","جمل"]
+],
+[
+["محرك بحث؟","قوقل"],
+["شركة الآيفون؟","ابل"],
+["نظام تشغيل؟","اندرويد"]
+],
+[
+["مؤسس السعودية؟","عبدالعزيز"],
+["مدينة الرسول؟","المدينة"],
+["غزوة مشهورة؟","بدر"]
+]
+];
+
+/* تنقل */
+function go(n){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById("p"+n).classList.add("active");
+}
+
+/* قفل حقيقي */
+function isLocked(user){
+let data = lockedUsers[user];
+if(!data) return false;
+
+if(Date.now() < data) return true;
+
+delete lockedUsers[user];
+localStorage.setItem("lockedUsers",JSON.stringify(lockedUsers));
+return false;
+}
+
+/* تسجيل */
+function register(){
+users[nu.value]=np.value;
+localStorage.setItem("users",JSON.stringify(users));
+go(2);
+}
+
+/* دخول */
+function login(){
+
+if(isLocked(lu.value)){
+loginMsg.innerHTML="<b style='color:red'>الحساب مقفل 30 دقيقة</b>";
+return;
+}
+
+if(users[lu.value] && users[lu.value]===lp.value){
+go(4);
+}else{
+loginMsg.innerText="خطأ";
+}
+}
+
+/* إعدادات */
+function saveSettings(){
+localStorage.setItem("field",field.value);
+localStorage.setItem("enc",enc.value);
+go(6);
+}
+
+/* السؤال */
+function startQ(){
+attempts=2;
+
+let f = localStorage.getItem("field") || 0;
+
+let list = questions[f];
+let pick = list[Math.floor(Math.random()*list.length)];
+
+currentAnswer = pick;
+
+document.getElementById("q").textContent = pick[0];
+
+go(7);
+}
+
+/* تنظيف قوي */
+function clean(a){
+return a
+.replace(/\s/g,'')
+.replace(/^ال/,'')
+.replace(/أ|إ/g,'ا')
+.trim();
+}
+
+/* تشفير */
+function encrypt(a,t){
+a=clean(a);
+
+if(t=="num") return a.split("").map(c=>c.charCodeAt(0)%10).join("");
+if(t=="reverse") return a.split("").reverse().join("");
+if(t=="firstlast") return a.length<=2?a:a[0]+a[a.length-1];
+if(t=="length") return a.length+"";
+if(t=="trim") return a.length>2?a.slice(1,-1):a;
+if(t=="identity") return a;
+}
+
+/* تحقق */
+function checkAnswer(){
+
+let t = localStorage.getItem("enc");
+
+let userAns = encrypt(ans.value,t);
+let correct = encrypt(currentAnswer[1],t);
+
+if(userAns === correct){
+document.getElementById("successBox").innerHTML="✔<br>صحيح";
+document.getElementById("successBox").className="success";
+return;
+}
+
+attempts--;
+
+if(attempts<=0){
+lockedUsers[lu.value]=Date.now()+1800000;
+localStorage.setItem("lockedUsers",JSON.stringify(lockedUsers));
+
+qMsg.innerHTML="<b style='color:red'>تم قفل الحساب 30 دقيقة</b>";
+setTimeout(()=>go(1),1500);
+}else{
+qMsg.innerText="خطأ";
+}
+}
+</script>
+
+</body>
+</html>
